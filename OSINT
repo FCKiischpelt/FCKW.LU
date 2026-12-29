@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthèse OSINT | Loi du 2 février 2022 sur les armes et munitions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-body: #090e1a;
+      --bg-surface: #0f172a;
+      --bg-card: #131d33;
+      --bg-card-hover: #17233d;
+      --border: #233252;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --cat-a: #ef4444;
+      --cat-a-bg: rgba(239, 68, 68, 0.14);
+      --cat-a-border: rgba(239, 68, 68, 0.38);
+
+      --cat-b: #f59e0b;
+      --cat-b-bg: rgba(245, 158, 11, 0.14);
+      --cat-b-border: rgba(245, 158, 11, 0.38);
+
+      --cat-c: #3b82f6;
+      --cat-c-bg: rgba(59, 130, 246, 0.14);
+      --cat-c-border: rgba(59, 130, 246, 0.38);
+
+      --cat-ex: #10b981;
+      --cat-ex-bg: rgba(16, 185, 129, 0.14);
+      --cat-ex-border: rgba(16, 185, 129, 0.38);
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #16223d 0%, var(--bg-body) 42%);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.96);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-left: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(59, 130, 246, 0.08);
+      color: #fff;
+    }
+
+    .nav-link.active {
+      background: rgba(59, 130, 246, 0.15);
+      border-left-color: #3b82f6;
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cat-ex);
+      margin-right: 6px;
+      box-shadow: 0 0 8px var(--cat-ex);
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobile-menu-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 35;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 28px 34px 56px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    section {
+      margin-bottom: 44px;
+      scroll-margin-top: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #101b33 0%, #0f172a 60%, #192440 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-a { background: var(--cat-a-bg); color: #fca5a5; border-color: var(--cat-a-border); }
+    .badge-b { background: var(--cat-b-bg); color: #fcd34d; border-color: var(--cat-b-border); }
+    .badge-c { background: var(--cat-c-bg); color: #93c5fd; border-color: var(--cat-c-border); }
+    .badge-ex { background: var(--cat-ex-bg); color: #6ee7b7; border-color: var(--cat-ex-border); }
+    .badge-neutral { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: #354c7a;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin: 6px 0 4px;
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Search & Filter */
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: #fff;
+      border-color: #3b5384;
+    }
+
+    .filter-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .filter-btn[data-filter="A"].active { background: #dc2626; border-color: #ef4444; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); }
+    .filter-btn[data-filter="B"].active { background: #d97706; border-color: #f59e0b; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3); }
+    .filter-btn[data-filter="C"].active { background: #2563eb; border-color: #3b82f6; }
+    .filter-btn[data-filter="EX"].active { background: #059669; border-color: #10b981; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card.cat-A { border-top: 3px solid var(--cat-a); }
+    .card.cat-B { border-top: 3px solid var(--cat-b); }
+    .card.cat-C { border-top: 3px solid var(--cat-c); }
+    .card.cat-EX { border-top: 3px solid var(--cat-ex); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .card-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 36px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-box h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-ok { background: var(--cat-ex-bg); color: #6ee7b7; border: 1px solid var(--cat-ex-border); }
+    .check-warn { background: var(--cat-a-bg); color: #fca5a5; border: 1px solid var(--cat-a-border); }
+
+    /* Sanctions Bars */
+    .bar-group {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #0b1222;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .bar-amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .bar-red { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+
+    /* Accordion */
+    .accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .accordion-trigger:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+      color: var(--text-muted);
+    }
+
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .accordion-item.open .accordion-body {
+      max-height: 460px;
+    }
+
+    .accordion-inner {
+      padding: 0 20px 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 13px;
+      color: #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding-top: 14px;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .mobile-header { display: flex; }
+      .sidebar {
+        position: fixed;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.show { display: block; }
+      .main { padding: 20px 16px 40px; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid, .cards-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .hero { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <div>
+      <div style="font-size:13px;font-weight:800;color:#fff;">Loi sur les armes et munitions</div>
+      <div style="font-size:11px;color:#94a3b8;">Mémorial A n° 49 • 2 février 2022</div>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Ouvrir le menu">☰</button>
+  </header>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-tag">Dossier OSINT</div>
+            <div class="brand-title">Armes &amp; Munitions LU</div>
+          </div>
+        </div>
+
+        <ul class="nav-list">
+          <li><a href="#header-kpi" class="nav-link active">1. Vue d'ensemble &amp; KPI</a></li>
+          <li><a href="#classification" class="nav-link">2. Classification (Art. 2 &amp; 4)</a></li>
+          <li><a href="#autorisations" class="nav-link">3. Autorisations (Chap. 3)</a></li>
+          <li><a href="#obligations" class="nav-link">4. Marquage, Stockage &amp; Transport</a></li>
+          <li><a href="#commerce" class="nav-link">5. Commerce &amp; Contrôles</a></li>
+          <li><a href="#sanctions" class="nav-link">6. Sanctions &amp; Transitoires</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="color:#6ee7b7;font-weight:700;margin-bottom:6px;">
+          <span class="status-dot"></span>Texte en vigueur
+        </div>
+        <div>Source : Journal officiel du Grand-Duché de Luxembourg (Mémorial A n° 49 du 2 février 2022).</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- 1. Header & KPI -->
+      <section id="header-kpi">
+        <div class="hero">
+          <div class="hero-eyebrow">Grand-Duché de Luxembourg • Préambule, Art. 67 &amp; Art. 68</div>
+          <h1>Loi du 2 février 2022 sur les armes et munitions</h1>
+          <p class="hero-sub">Mémorial A n° 49 du 2 février 2022 • Synthèse OSINT</p>
+          <div class="hero-badges">
+            <span class="badge badge-a">Catégorie A : Prohibées</span>
+            <span class="badge badge-b">Catégorie B : Soumises à autorisation</span>
+            <span class="badge badge-c">Catégorie C : Soumises à déclaration</span>
+            <span class="badge badge-ex">Hors champ : Exemptions (Art. 4)</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Entrée en vigueur (Art. 68)</div>
+            <div class="kpi-value">1<sup>er</sup> mai 2022</div>
+            <div class="kpi-meta">1<sup>er</sup> jour du 3<sup>e</sup> mois suivant la publication</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Directive transposée</div>
+            <div class="kpi-value">(UE) 2021/555</div>
+            <div class="kpi-meta">Parlement européen &amp; Conseil (24 mars 2021)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Autorité compétente</div>
+            <div class="kpi-value">Ministre de la Justice</div>
+            <div class="kpi-meta">Appui : Police grand-ducale &amp; Douanes</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Textes abrogés (Art. 65)</div>
+            <div class="kpi-value" style="font-size:17px;">15 mars 1983 &amp; 20 avril 1881</div>
+            <div class="kpi-meta">Armes &amp; munitions + matières explosives</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Classification des armes et munitions -->
+      <section id="classification">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Articles 2 &amp; 4 • Règle de prévalence (Art. 12 §3)</div>
+            <h2 class="section-title">Classification des armes et munitions</h2>
+            <p class="section-desc">En cas de cumul de caractéristiques, les dispositions de la catégorie la plus restrictive s'appliquent.</p>
+          </div>
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un code, une arme, un article..." />
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-filter="ALL">Toutes (<span id="count-ALL">0</span>)</button>
+          <button class="filter-btn" data-filter="A">Catégorie A (Prohibées) (<span id="count-A">0</span>)</button>
+          <button class="filter-btn" data-filter="B">Catégorie B (Autorisation) (<span id="count-B">0</span>)</button>
+          <button class="filter-btn" data-filter="C">Catégorie C (Déclaration) (<span id="count-C">0</span>)</button>
+          <button class="filter-btn" data-filter="EX">Hors champ (Art. 4) (<span id="count-EX">0</span>)</button>
+        </div>
+
+        <div class="cards-grid" id="classificationGrid"></div>
+        <div class="empty-state" id="emptyState">Aucun résultat ne correspond à votre recherche.</div>
+      </section>
+
+      <!-- 3. Autorisations pour particuliers -->
+      <section id="autorisations">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Chapitre 3 • Régime applicable aux personnes physiques</div>
+            <h2 class="section-title">Autorisations pour particuliers</h2>
+          </div>
+        </div>
+
+        <div class="tabs-bar" id="permitTabs">
+          <button class="tab-btn active" data-tab="port">Permis de port d'armes (Art. 28–34)</button>
+          <button class="tab-btn" data-tab="detention">Autorisation de détention (Art. 35)</button>
+          <button class="tab-btn" data-tab="conditions">Conditions générales &amp; Refus (Art. 14, 16, 24, 25)</button>
+        </div>
+
+        <!-- Tab 1 -->
+        <div class="tab-panel active" id="tab-port">
+          <div class="grid-3">
+            <div class="panel-box">
+              <div class="card-top"><span class="badge badge-b">Art. 29</span><span class="card-code">Tir sportif</span></div>
+              <h3 style="margin-top:10px;">Permis de port d'armes de sport</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Affiliation à une association ou fédération de tir sportif requise. La 1<sup>re</sup> année, inscription limitée (non à feu, anciennes, B.5/.22LR, calibre ≤ 12 pour ball-trap). Autres armes B après 1 an.</p>
+            </div>
+            <div class="panel-box">
+              <div class="card-top"><span class="badge badge-b">Art. 30</span><span class="card-code">Dès 17 ans</span></div>
+              <h3 style="margin-top:10px;">Permis de port d'armes de chasse</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Titulaire d'un permis de chasser luxembourgeois valide. Limité aux armes de catégorie <strong>B.1</strong>. Autorise également le port d'un couteau conçu spécialement pour la chasse.</p>
+            </div>
+            <div class="panel-box">
+              <div class="card-top"><span class="badge badge-a">Art. 32</span><span class="card-code">Max. 2 armes</span></div>
+              <h3 style="margin-top:10px;">Permis de port d'armes de défense</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Exposition à des risques objectifs, exceptionnels, réels et sérieux hors du domicile. Limité à <strong>2 armes de poing</strong> relevant des catégories <strong>B.5 ou B.19</strong>.</p>
+            </div>
+            <div class="panel-box">
+              <div class="card-top"><span class="badge badge-c">Art. 33</span><span class="card-code">Sécurité privée</span></div>
+              <h3 style="margin-top:10px;">Permis professionnel</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Professions exposées à des risques accrus (agents de gardiennage, services de sécurité). Armes autorisées : catégories <strong>B.5, B.7, B.13, B.19 et B.33</strong>.</p>
+            </div>
+            <div class="panel-box">
+              <div class="card-top"><span class="badge badge-neutral">Art. 34</span><span class="card-code">Temporaire</span></div>
+              <h3 style="margin-top:10px;">Événements historiques, culturels ou sportifs</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Permis strictement limité aux genres, nombres d'armes, lieux et durées nécessaires aux reconstitutions et manifestations autorisées.</p>
+            </div>
+            <div class="panel-box" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.06);">
+              <div class="card-top"><span class="badge badge-b">Art. 28 §2</span><span class="card-code">Limite légale</span></div>
+              <h3 style="margin-top:10px;">Plafond de transport hors domicile</h3>
+              <p style="font-size:13px;color:#fcd34d;">Le nombre maximal d'armes à feu pouvant être portées et transportées simultanément en dehors du domicile par le titulaire d'un permis de port d'armes est limité à <strong>6 armes</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2 -->
+        <div class="tab-panel" id="tab-detention">
+          <div class="panel-box" style="margin-bottom:14px;">
+            <h3>Autorisation de détention d'armes et munitions (Art. 35)</h3>
+            <p style="font-size:13px;color:#cbd5e1;">Droit de garder les armes au domicile ou à la résidence habituelle, <strong>sans pouvoir les porter ou transporter</strong> et sans droit général à l'achat de munitions (sauf exceptions ci-dessous).</p>
+          </div>
+          <div class="grid-3">
+            <div class="panel-box">
+              <span class="badge badge-c">Art. 35 §1, 1° &amp; §2</span>
+              <h3 style="margin-top:10px;">Collection ou musée</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Thème défini permettant de déterminer les armes concernées. Exception munitions : <strong>max. 10 pièces par arme à feu</strong> (rendues définitivement inaptes au tir pour la Cat. A).</p>
+            </div>
+            <div class="panel-box">
+              <span class="badge badge-neutral">Art. 35 §1, 2°</span>
+              <h3 style="margin-top:10px;">Souvenir personnel</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Lien particulier de nature familiale, sociale ou professionnelle entre le requérant et l'actuel possesseur des armes.</p>
+            </div>
+            <div class="panel-box">
+              <span class="badge badge-neutral">Art. 35 §1, 3°</span>
+              <h3 style="margin-top:10px;">Héritage</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Entrée en possession par voie successorale, testamentaire ou <em>ab intestat</em> (applicable à chaque héritier lors du partage).</p>
+            </div>
+            <div class="panel-box">
+              <span class="badge badge-neutral">Art. 35 §1, 4°</span>
+              <h3 style="margin-top:10px;">Permis de port d'armes expiré</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Lorsque le titulaire ne remplit plus le motif initial du port. Conservation des munitions déjà détenues autorisée, sans nouvel achat.</p>
+            </div>
+            <div class="panel-box">
+              <span class="badge badge-b">Art. 35 §1, 5° &amp; §2</span>
+              <h3 style="margin-top:10px;">Défense personnelle à domicile</h3>
+              <p style="font-size:13px;color:#cbd5e1;">Risque grave limité au domicile (Art. 32 §2). Autorise l'acquisition et la détention d'<strong>un conditionnement élémentaire de munitions</strong> par calibre distinct (B.5 / B.19).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3 -->
+        <div class="tab-panel" id="tab-conditions">
+          <div class="grid-2">
+            <div class="panel-box" style="border-top:3px solid var(--cat-ex);">
+              <h3>Conditions cumulatives (Art. 14, 16 &amp; 24)</h3>
+              <ul class="checklist">
+                <li><span class="check-icon check-ok">✓</span><span><strong>Enquête de dangerosité (Art. 14) :</strong> vérification sur les <strong>5 dernières années</strong> auprès de la Police grand-ducale et du Procureur d'État + délivrance du <strong>bulletin n° 2</strong> du casier judiciaire.</span></li>
+                <li><span class="check-icon check-ok">✓</span><span><strong>Attestation médicale (Art. 16) :</strong> datant de <strong>moins de 2 mois</strong> (médecin référent, médecin traitant ≥ 1 an, psychiatre ou neuropsychiatre).</span></li>
+                <li><span class="check-icon check-ok">✓</span><span><strong>Assurance RC (Art. 24 §1, 5°) :</strong> contrat couvrant les dommages physiques et matériels causés à des tiers par des armes à feu.</span></li>
+                <li><span class="check-icon check-ok">✓</span><span><strong>Résidence au Luxembourg (Art. 24 §3) :</strong> domicile ou résidence habituelle légalement établi au Grand-Duché.</span></li>
+                <li><span class="check-icon check-ok">✓</span><span><strong>Âge minimal (Art. 25 §5) :</strong> <strong>18 ans révolus</strong>. Dérogations mineurs (avec accord parental écrit) : <strong>16 ans</strong> (armes à feu) et <strong>11 ans</strong> (armes non à feu, sur recommandation d'une fédération agréée).</span></li>
+              </ul>
+            </div>
+            <div class="panel-box" style="border-top:3px solid var(--cat-a);">
+              <h3>Motifs de refus, retrait &amp; exclusion (Art. 25)</h3>
+              <ul class="checklist">
+                <li><span class="check-icon check-warn">✕</span><span>Condamnation à une <strong>peine criminelle</strong>.</span></li>
+                <li><span class="check-icon check-warn">✕</span><span>Interdiction judiciaire de porter ou de détenir une arme.</span></li>
+                <li><span class="check-icon check-warn">✕</span><span>Placement (actuel ou antérieur) sous sauvegarde de justice, tutelle, curatelle ou en établissement psychiatrique fermé.</span></li>
+                <li><span class="check-icon check-warn">✕</span><span>Fausses déclarations ou présentation de faux documents lors de la demande.</span></li>
+                <li><span class="check-icon check-warn">✕</span><span>Détention d'un chargeur haute capacité (&gt; 20 cartouches courte / &gt; 10 longue) sans autorisation correspondante (Art. 25 §4).</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Obligations : Marquage, Stockage & Transport -->
+      <section id="obligations">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Articles 5, 13, 39 &amp; 51</div>
+            <h2 class="section-title">Obligations : Marquage, Stockage &amp; Transport</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-box">
+            <span class="badge badge-c">Art. 5 • Traçage</span>
+            <h3 style="margin-top:10px;">Marquage &amp; Traçage obligatoire</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Applicable à toute arme à feu ou partie essentielle fabriquée ou importée dans l'UE depuis le <strong>14 septembre 2018</strong> :</p>
+            <ul class="checklist">
+              <li><span class="check-icon check-ok">✓</span><span>Marquage clair, permanent et unique indiquant : <strong>fabricant/marque</strong>, <strong>pays/lieu de fabrication</strong>, <strong>numéro de série</strong>, <strong>année</strong> et (si possible) <strong>modèle</strong>.</span></li>
+              <li><span class="check-icon check-ok">✓</span><span>Enregistrement dans le fichier des armes avant mise sur le marché ou importation.</span></li>
+              <li><span class="check-icon check-ok">✓</span><span>Chaque conditionnement de munitions mentionne le fabricant, le lot, le calibre et le type.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel-box">
+            <span class="badge badge-ex">Art. 39 • Sécurité</span>
+            <h3 style="margin-top:10px;">Stockage chez les particuliers</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-ok">✓</span><span>Armes conservées <strong>non chargées et non armées</strong>, hors de portée des mineurs et tiers non autorisés.</span></li>
+              <li><span class="check-icon check-ok">✓</span><span>Armes et munitions <strong>séparées</strong> (non immédiatement accessibles ensemble).</span></li>
+              <li><span class="check-icon check-ok">✓</span><span>Coffre-fort, armoire forte ou pièce sécurisée ; <strong>clé gardée dans un endroit distinct</strong>.</span></li>
+              <li><span class="check-icon check-warn">!</span><span><strong>Règle spéciale Cat. A.5–A.8 :</strong> percuteur + au moins une partie essentielle démontés et stockés dans un <strong>2<sup>e</sup> lieu sécurisé</strong> avec une clé différente.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel-box">
+            <span class="badge badge-b">Art. 13 • Voie publique</span>
+            <h3 style="margin-top:10px;">Conditions de transport</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-ok">✓</span><span>Armes à feu impérativement <strong>déchargées</strong>.</span></li>
+              <li><span class="check-icon check-ok">✓</span><span><strong>Emballage neutre</strong> : rien ne doit laisser présumer qu'il s'agit d'armes ou de munitions.</span></li>
+              <li><span class="check-icon check-ok">✓</span><span>Armes rendues <strong>inaptes au tir</strong> (dispositif technique ou démontage d'une partie essentielle).</span></li>
+              <li><span class="check-icon check-ok">✓</span><span>Effectué sur le <strong>trajet le plus court</strong>.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel-box" style="border-color:var(--cat-a-border);background:rgba(239,68,68,0.06);">
+            <span class="badge badge-a">Art. 51 • Délai légal</span>
+            <h3 style="margin-top:10px;color:#fecaca;">Signalement obligatoire à la Police</h3>
+            <p style="font-size:13.5px;color:#fee2e2;margin-top:10px;">
+              Toute <strong>perte</strong>, <strong>soustraction frauduleuse (vol)</strong>, <strong>disparition</strong> ou <strong>découverte</strong> d'armes et de munitions doit être signalée dans les <strong>2 jours ouvrables</strong> suivant la constatation à la <strong>Police grand-ducale</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Commerce professionnel & Contrôles -->
+      <section id="commerce">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Chapitres 2 &amp; 5 • Professionnels &amp; Autorités</div>
+            <h2 class="section-title">Commerce professionnel &amp; Contrôles</h2>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel-box">
+            <span class="badge badge-c">Art. 17–22</span>
+            <h3 style="margin-top:10px;">Armuriers &amp; commerçants d'armes</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-ok">•</span><span>Agrément personnel (validité <strong>max. 5 ans</strong>), âge min. <strong>21 ans</strong>.</span></li>
+              <li><span class="check-icon check-ok">•</span><span><strong>Locaux sécurisés (Art. 22) :</strong> alarme électronique, portes extérieures plein bois <strong>≥ 4 cm</strong>, serrure <strong>3 points</strong> (5 min), vitres feuilletées ≥ 5 mm, extincteur.</span></li>
+              <li><span class="check-icon check-ok">•</span><span><strong>Registre d'armes (Art. 21)</strong> obligatoire et consultable à toute réquisition.</span></li>
+              <li><span class="check-icon check-ok">•</span><span>Salariés agréés (Art. 19) : dès <strong>18 ans</strong> (stagiaires et apprentis dès <strong>16 ans</strong>).</span></li>
+            </ul>
+          </div>
+
+          <div class="panel-box">
+            <span class="badge badge-a">Art. 23</span>
+            <h3 style="margin-top:10px;">Courtiers en armes</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-warn">✕</span><span>Activité de courtage strictement <strong>interdite pour la Catégorie A</strong>.</span></li>
+              <li><span class="check-icon check-ok">•</span><span>Pour les <strong>Catégories B et C</strong>, le courtage ne peut être exercé qu'à titre <strong>accessoire</strong> par des armuriers ou commerçants d'armes agréés.</span></li>
+              <li><span class="check-icon check-warn">✕</span><span>Aucun agrément exclusif de courtage ne peut être délivré.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel-box">
+            <span class="badge badge-b">Art. 54, 55 &amp; 57</span>
+            <h3 style="margin-top:10px;">Contrôles &amp; Pouvoirs d'intervention</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-ok">•</span><span><strong>Police grand-ducale (Art. 54) :</strong> contrôles administratifs des locaux commerciaux, véhicules professionnels et registres.</span></li>
+              <li><span class="check-icon check-ok">•</span><span><strong>Douanes et accises (Art. 55) :</strong> qualité d'OPJ, saisie possible et <strong>accès direct informatisé au fichier des armes</strong>.</span></li>
+              <li><span class="check-icon check-warn">!</span><span><strong>Sécurité publique (Art. 57) :</strong> fermeture ou évacuation possible des commerces et dépôts sur ordre du ministre.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Sanctions pénales, Interdictions & Dispositions transitoires -->
+      <section id="sanctions">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Articles 58, 59 &amp; 66</div>
+            <h2 class="section-title">Sanctions pénales, Interdictions &amp; Dispositions transitoires</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Infractions standards -->
+          <div class="panel-box" style="border-top:3px solid var(--cat-b);">
+            <div class="card-top">
+              <h3>Infractions standards (Art. 59 §1)</h3>
+              <span class="badge badge-b">Cat. B / C / Obligations</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Défaut d'autorisation B, non-respect du stockage/transport, absence de marquage ou de signalement (Art. 51).</p>
+            <div class="bar-group">
+              <div>
+                <div class="bar-label">
+                  <span>Emprisonnement</span>
+                  <span style="color:#fcd34d;">6 mois à 3 ans</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-amber" style="width:37.5%;"></div></div>
+              </div>
+              <div>
+                <div class="bar-label">
+                  <span>Amende</span>
+                  <span style="color:#fcd34d;">251 € à 25.000 €</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-amber" style="width:12%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Infractions graves -->
+          <div class="panel-box" style="border-top:3px solid var(--cat-a);">
+            <div class="card-top">
+              <h3>Infractions graves (Art. 59 §2)</h3>
+              <span class="badge badge-a">Cat. A / Commerce illégal</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Opérations prohibées Cat. A (Art. 6 §1), armurerie sans agrément (Art. 17 §1), courtage Cat. A (Art. 23 §1).</p>
+            <div class="bar-group">
+              <div>
+                <div class="bar-label">
+                  <span>Emprisonnement</span>
+                  <span style="color:#fca5a5;">3 à 8 ans</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-red" style="width:100%;"></div></div>
+              </div>
+              <div>
+                <div class="bar-label">
+                  <span>Amende</span>
+                  <span style="color:#fca5a5;">25.001 € à 500.000 €</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-red" style="width:100%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box" style="margin-top:14px;border-color:var(--cat-a-border);background:rgba(239,68,68,0.05);">
+          <strong style="color:#fca5a5;">Confiscation obligatoire (Art. 59 §3 &amp; §4) :</strong>
+          <span style="font-size:13px;color:#cbd5e1;"> La confiscation des armes et munitions de la <strong>catégorie A</strong> doit <strong>toujours</strong> être prononcée, même en cas d'acquittement, d'exemption de peine, d'extinction ou de prescription de l'action publique.</span>
+        </div>
+
+        <!-- Akkordeons -->
+        <div class="accordion-list">
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button">
+              <span>Interdictions spécifiques (Art. 58)</span>
+              <span class="accordion-chevron">▾</span>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-inner">
+                <div><strong style="color:#fff;">Publicité (Art. 58 §1, 1°–2°) :</strong> Publicité interdite pour la Cat. A. Pour la Cat. B hors armurerie, obligation d'indiquer de manière visible qu'elle est soumise à autorisation.</div>
+                <div><strong style="color:#fff;">Lieux interdits (Art. 58 §1, 5°) :</strong> Entrée avec armes et munitions interdite dans tout établissement scolaire, éducatif, de santé ou débit de boissons.</div>
+                <div><strong style="color:#fff;">Alcool &amp; stupéfiants (Art. 58 §2) :</strong> Interdiction de porter, transporter ou manipuler une arme au-dessus des seuils prévus par la législation sur la circulation routière (loi modifiée du 14 février 1955).</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button">
+              <span>Dispositions transitoires (Art. 66)</span>
+              <span class="accordion-chevron">▾</span>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-inner">
+                <div><strong style="color:#fff;">Anciens titres de 1983 (Art. 66 §1) :</strong> Les agréments, permis et autorisations délivrés sous la loi modifiée du 15 mars 1983 restent valables jusqu'à leur expiration, retrait ou révocation.</div>
+                <div><strong style="color:#fff;">Armes A.5 à A.8 avant le 13 juin 2017 (Art. 66 §4–§6) :</strong> Maintien possible sur autorisation de détention ou renouvellement spécifique (attestation d'irréversibilité pour A.6 ; maintien des chargeurs pour A.7).</div>
+                <div><strong style="color:#fff;">Délai d'amnistie de 3 mois (Art. 66 §9) :</strong> Exonération des peines de l'article 59 pour toute personne introduisant une demande ou remettant volontairement des armes/chargeurs non autorisés à la Police endéans les 3 mois de l'entrée en vigueur.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>Loi du 2 février 2022 sur les armes et munitions • Mémorial A n° 49</div>
+        <div>Synthèse OSINT en français (langue officielle du texte)</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const classificationData = [
+      // Catégorie A
+      {
+        cat: 'A',
+        code: 'A.1 – A.4',
+        title: 'Équipements militaires & armes conventionnellement interdites',
+        desc: 'Équipements militaires figurant sur la liste commune de l\'UE, armes chimiques, mines antipersonnel et armes à laser aveuglantes.',
+        note: 'Prohibées (dérogation ministérielle possible selon Art. 6 §2).'
+      },
+      {
+        cat: 'A',
+        code: 'A.5 – A.6',
+        title: 'Armes automatiques & transformées',
+        desc: 'Armes à feu courtes et longues automatiques (A.5) ainsi que les armes à feu automatiques transformées en semi-automatiques (A.6).',
+        note: 'Régime transitoire possible si inscrites avant le 13 juin 2017 (Art. 66).'
+      },
+      {
+        cat: 'A',
+        code: 'A.7',
+        title: 'Semi-automatiques à haute capacité',
+        desc: 'Armes à feu semi-automatiques à percussion centrale permettant de tirer > 21 coups (chargeur > 20) pour arme courte, ou > 11 coups (chargeur > 10) pour arme longue.',
+        note: 'La détention du chargeur correspondant sans autorisation entraîne le retrait (Art. 25 §4).'
+      },
+      {
+        cat: 'A',
+        code: 'A.8 – A.13',
+        title: 'Armes réductibles, dissimulées & non marquées',
+        desc: 'Armes longues réductibles < 60 cm (A.8), dissimulées (A.9), fusils à pompe à poignée pistolet (A.10), silencieux inamovible (A.11), transformées à blanc (A.12), sans marquage (A.13).',
+        note: 'Prohibées.'
+      },
+      {
+        cat: 'A',
+        code: 'A.14 – A.16',
+        title: 'Armes non à feu prohibées (gaz & Taser)',
+        desc: 'Armes non à feu dissimulées (A.14), générateurs d\'aérosols / pistolets à gaz lacrymogène (A.15), engins à décharge électrique / « Taser » (A.16).',
+        note: 'Outils médicaux ou vétérinaires exclus du champ.'
+      },
+      {
+        cat: 'A',
+        code: 'A.17 – A.19',
+        title: 'Munitions prohibées',
+        desc: 'Munitions exclusives Cat. A (A.17), balles perforantes, explosives ou incendiaires (A.18), projectiles expansifs (A.19).',
+        note: 'Exception pour A.19 : chasse ou tir sportif pour les personnes habilitées.'
+      },
+      {
+        cat: 'A',
+        code: 'A.20 – A.25',
+        title: 'Armes blanches & contondantes prohibées',
+        desc: 'Armes blanches dissimulées, couteaux-papillon, couteaux à lancer, coups de poing américains, nunchakus, shuriken, couteaux à cran d\'arrêt / lame jaillissante, karambit.',
+        note: 'Exception sportive encadrée via fédération agréée (Art. 10).'
+      },
+      {
+        cat: 'A',
+        code: 'A.26 – A.27',
+        title: 'Accessoires de visée & alarmes transformées',
+        desc: 'Matériel de visée projetant un rayon lumineux (laser), lunettes de tir nocturne (A.26) et dispositifs d\'alarme transformés pour propulser un projectile (A.27).',
+        note: 'Exception pour A.26 lorsque le matériel est admis par la législation sur la chasse.'
+      },
+      // Catégorie B
+      {
+        cat: 'B',
+        code: 'B.1',
+        title: 'Armes à feu de chasse',
+        desc: 'Toutes les armes à feu admises par la législation sur la chasse.',
+        note: 'Inscriptibles sur un permis de port d\'armes de chasse (Art. 30).'
+      },
+      {
+        cat: 'B',
+        code: 'B.2 – B.20',
+        title: 'Armes semi-automatiques, à répétition & de poing',
+        desc: 'Armes longues/courtes semi-automatiques, à répétition ou à un coup, .22LR / 5,6 mm, canon lisse, ainsi que les armes de poing (9 mm Parabellum / .38 Special).',
+        note: 'Soumises à autorisation préalable du ministre (Art. 7).'
+      },
+      {
+        cat: 'B',
+        code: 'B.21 – B.27',
+        title: 'Tue-bétail, alarmes, spectacle & armes anciennes',
+        desc: 'Engins tue-bétail (B.21), armes d\'alarme/signalisation (B.22), de spectacle (B.23) et armes à feu anciennes (fabriquées avant le 1er janvier 1900 sans étui métallique).',
+        note: 'Armes anciennes : acquisition/détention à domicile sans autorisation pour majeurs (Art. 8).'
+      },
+      {
+        cat: 'B',
+        code: 'B.28 – B.33',
+        title: 'Armes non à feu, arbalètes & matraques',
+        desc: 'Armes non à feu > 7,5 J (B.28) et de 0,5 à 7,5 J (B.29), arbalètes/frondes > 10 kg (B.31), matraques télescopiques et non télescopiques (B.33).',
+        note: 'B.29 : détention à domicile sans autorisation pour majeurs à des fins privées (Art. 9).'
+      },
+      {
+        cat: 'B',
+        code: 'B.34 – B.37',
+        title: 'Munitions Cat. B, silencieux & armes blanches',
+        desc: 'Munitions Cat. B (B.34), silencieux (B.35), épées, glaives, sabres, baïonnettes, hallebardes, poignards, stylets et cannes à épée (B.37).',
+        note: 'Armes blanches B.37 : régime privé des majeurs applicable (Art. 8 §4).'
+      },
+      // Catégorie C
+      {
+        cat: 'C',
+        code: 'Catégorie C',
+        title: 'Armes à feu neutralisées (Art. 11)',
+        desc: 'Armes à feu des catégories A ou B neutralisées conformément au règlement d\'exécution (UE) 2015/2403.',
+        note: 'Neutralisation par armurier agréé, certifiée par la Police grand-ducale. Déclaration obligatoire au ministre.'
+      },
+      // Hors champ
+      {
+        cat: 'EX',
+        code: 'Art. 4 & Art. 9',
+        title: 'Équipements d\'État, stands forains & couteaux de poche',
+        desc: 'Armée, Police, Douanes, Administration pénitentiaire, CGDIS, ANF ; stands forains ; couteaux de poche (Art. 1 point 17 : lame ≤ 9 cm, largeur ≥ 20 %, un tranchant, sans garde, ouverture à deux mains) ; armes non à feu ≤ 0,5 J.',
+        note: 'Exclus du champ d\'application de la loi (hors mise sur le marché différente).'
+      }
+    ];
+
+    const catMeta = {
+      A: { label: 'Prohibée (Cat. A)', badge: 'badge-a' },
+      B: { label: 'Autorisation (Cat. B)', badge: 'badge-b' },
+      C: { label: 'Déclaration (Cat. C)', badge: 'badge-c' },
+      EX: { label: 'Hors champ', badge: 'badge-ex' }
+    };
+
+    let activeFilter = 'ALL';
+    let searchQuery = '';
+
+    function updateCounts() {
+      document.getElementById('count-ALL').textContent = classificationData.length;
+      document.getElementById('count-A').textContent = classificationData.filter(d => d.cat === 'A').length;
+      document.getElementById('count-B').textContent = classificationData.filter(d => d.cat === 'B').length;
+      document.getElementById('count-C').textContent = classificationData.filter(d => d.cat === 'C').length;
+      document.getElementById('count-EX').textContent = classificationData.filter(d => d.cat === 'EX').length;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('classificationGrid');
+      const empty = document.getElementById('emptyState');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = classificationData.filter(item => {
+        const matchCat = activeFilter === 'ALL' || item.cat === activeFilter;
+        const matchSearch = !q ||
+          item.code.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.note.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      filtered.forEach(item => {
+        const meta = catMeta[item.cat];
+        const el = document.createElement('article');
+        el.className = `card cat-${item.cat}`;
+        el.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="badge ${meta.badge}">${meta.label}</span>
+              <span class="card-code">${item.code}</span>
+            </div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div class="card-note">${item.note}</div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    // Search Input
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // Accordions
+    document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        trigger.parentElement.classList.toggle('open');
+      });
+    });
+
+    // Mobile Sidebar
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.add('open');
+      backdrop.classList.add('show');
+    });
+    backdrop.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('show');
+    });
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('show');
+      });
+    });
+
+    // Init
+    updateCounts();
+    renderGrid();
+  </script>
+</body>
+</html>
